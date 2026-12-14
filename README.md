@@ -4,6 +4,15 @@ How well can a detector distinguish marine debris from plants, animals and under
 
 **First result** — After three epochs, the model reached **35.9% mAP@50** and **24.1% mAP@50–95** on the validation split. Small objects were the hardest to detect.
 
+## Detection Examples
+
+Comparison between ground truth annotations (left)
+and YOLOv6 Nano predictions (right) after 3 epochs.
+
+![Detection Results](assets/ground_truth_vs_predictions.png)
+
+*Confidence threshold: 0.25*
+
 ## Validation results
 
 | Metric | All sizes | Small | Medium | Large |
@@ -37,6 +46,17 @@ The reduced TrashCan dataset contains 6,008 training images and 1,204 validation
 The training split contains about 12 times as many trash annotations as plant annotations. This imbalance is one possible explanation for the observed confusion. A single example cannot establish the cause.
 
 I used PyTorch in Google Colab, initialized YOLOv6 Nano from pretrained weights and trained with a batch size of 8 at an input size of 640 × 640. I evaluated the model after each epoch with the COCO bounding-box metrics.
+
+### Class Distribution
+
+![Class Distribution](assets/class_distribution.png)
+
+### Ground Truth Visualization
+
+Sample training images with bounding box annotations
+across the four object categories.
+
+![Ground Truth](assets/ground_truth.png)
 
 ## Experiments in progress
 
