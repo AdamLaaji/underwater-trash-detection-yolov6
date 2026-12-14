@@ -25,7 +25,7 @@ The longer run peaked at 62.7% AP50 in epoch 29 and 41.5% averaged AP in epoch 3
 
 ## Where the baseline failed
 
-Ground truth appears on the left and **three-epoch predictions** on the right. The display threshold is 0.25. In the first frame, a plant was labeled as trash with 51.1% confidence. In the fourth, no prediction cleared the threshold. These examples suggest questions about class imbalance and blur, but cannot establish their effects.
+Ground truth appears on the left and **three-epoch predictions** on the right. The display threshold is 0.25. In the first frame, a plant was labeled as trash with 51.1% confidence. In the fourth, no prediction cleared the threshold. These six examples illustrate individual errors. The validation metrics above summarize performance across the full split.
 
 <details>
 <summary>Inspect all six validation examples</summary>
@@ -50,7 +50,6 @@ I used a Tesla T4 in Colab, PyTorch 2.14.1+cu130, the YOLOv6n fine-tuning config
 - **Rebuild the plots** from the project root with `python -m pip install -r requirements.txt` followed by `python src/report.py`. To re-extract metrics, pass the path to the unpacked results archive as an argument. The parser targets these two YOLOv6 logs.
 - **Repeat training** in a fresh GPU Colab runtime using the optional cells in the notebook. Set `RUNS = [3, 30]` to enable training. The original YOLOv6 commit was not recorded, so upstream dependencies can change.
 - **Try inference** with [inference.ipynb](notebooks/inference.ipynb) and a trusted four-class checkpoint. Weights are separate from this repository.
-- **Next experiment** — [robustness.ipynb](notebooks/robustness.ipynb) compares unchanged images with half brightness and Gaussian blur at radius 2 px using the same checkpoint and boxes. This protocol has no measured results yet.
 
 ## Credits
 
