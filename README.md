@@ -54,6 +54,4 @@ I used a Tesla T4 in Colab, PyTorch 2.14.1+cu130, the YOLOv6n fine-tuning config
 
 ## Credits
 
-The [LearnOpenCV tutorial](https://learnopencv.com/yolov6-custom-dataset-training/) and [reference notebook](https://github.com/spmallick/learnopencv/tree/master/YOLOv6-Custom-Dataset-Training-Underwater-Trash-Detection) supplied the reduced TrashCan dataset link and training recipe. The detector comes from [Meituan YOLOv6](https://github.com/meituan/YOLOv6). Underwater frames retain their source attribution to JAMSTEC.
-
-My work covers the annotation audit, the two training runs, the comparison of validation scores by object size and the review of detection errors.
+[YOLOv6 – Meituan](https://github.com/meituan/YOLOv6)
