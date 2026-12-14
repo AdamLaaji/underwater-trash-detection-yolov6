@@ -1,70 +1,59 @@
 # Underwater debris detection with YOLOv6 Nano
 
-How well can a detector distinguish marine debris from plants, animals and underwater equipment? I fine-tuned YOLOv6 Nano on a four-class version of TrashCan and examined where the detector made mistakes.
+**Adam Laaji** · Computer vision · PyTorch · TrashCan
 
-**First result** — After three epochs, the model reached **35.9% mAP@50** and **24.1% mAP@50–95** on the validation split. Small objects were the hardest to detect.
+I fine-tuned YOLOv6 Nano to distinguish underwater debris from animals, plants and remotely operated vehicles (ROVs). The 30-epoch run reached **62.4% mAP@50** and **41.5% mAP@50–95** on validation. Small objects remained the hardest to detect.
 
-## Detection Examples
+[Read the experiment with saved outputs](notebooks/training.ipynb) · [Download epoch metrics](results/epochs.csv) · [View baseline detections](assets/ground_truth_vs_predictions.png)
 
-Comparison between ground truth annotations (left)
-and YOLOv6 Nano predictions (right) after 3 epochs.
+## What changed with longer training?
 
-![Detection Results](assets/ground_truth_vs_predictions.png)
+![Validation AP by run and object size](assets/comparison.png)
 
-*Confidence threshold: 0.25*
+| Final epoch | mAP@50 | mAP@50–95 | AP@75 | Small | Medium | Large |
+|---|---:|---:|---:|---:|---:|---:|
+| 3 | 35.9% | 24.1% | 26.1% | 8.1% | 21.0% | 25.2% |
+| 30 | **62.4%** | **41.5%** | **43.6%** | **12.0%** | **33.9%** | **49.5%** |
 
-## Validation results
+The largest gain was on large objects (+24.3 points), compared with +3.9 points on small objects. Size groups use COCO AP across IoU thresholds 0.50–0.95. All scores cover four classes. They do not measure debris alone.
 
-| Metric | All sizes | Small | Medium | Large |
-| --- | ---: | ---: | ---: | ---: |
-| AP averaged over IoU thresholds 0.50–0.95 | 24.1% | 8.1% | 21.0% | 25.2% |
+![Validation scores and training losses over 30 epochs](assets/learning.png)
 
-These scores come from the final epoch of the three-epoch run. They cover all four classes. The 8.1% score includes small animals, plants and equipment as well as debris. A separate evaluation is needed to quantify performance on small pieces of trash alone.
+The two runs started independently from pretrained weights. Epoch 3 of the longer run reached 25.6% mAP@50–95, compared with 24.1% at the end of the short run. The training schedules depend on the planned duration. This comparison describes two runs, with no estimate of run-to-run variance.
 
-## What the model missed
+The longer run peaked at 62.7% AP50 in epoch 29 and 41.5% averaged AP in epoch 30. Both prediction files cover the same 1,149 validation image IDs. No held-out test results are reported.
 
-I compared predictions with ground-truth boxes on six validation images. For this visual check, I displayed detections with confidence scores of at least 0.25.
+## Where the baseline failed
 
-- In one frame, the detector labeled a plant as trash with 51.1% confidence. The predicted box closely followed the annotated plant, so the main error was the class label.
-- In a blurry frame, no prediction cleared the display threshold despite an annotated piece of debris.
-- In another frame, the detector located a small piece of debris with 67.9% confidence.
+Ground truth appears on the left and **three-epoch predictions** on the right. The display threshold is 0.25. In the first frame, a plant was labeled as trash with 51.1% confidence. In the fourth, no prediction cleared the threshold. These examples suggest questions about class imbalance and blur, but cannot establish their effects.
 
-These examples motivate two checks. Does the detector often confuse plants with debris? How much does performance change when the same images are blurred?
+<details>
+<summary>Inspect all six validation examples</summary>
 
-## Dataset and training
+![Reference boxes and baseline detections](assets/ground_truth_vs_predictions.png)
 
-The reduced TrashCan dataset contains 6,008 training images and 1,204 validation images. The table counts annotated objects, so one image can contribute several entries.
+</details>
 
-| Class | Training boxes | Validation boxes |
-| --- | ---: | ---: |
-| Animal | 1,750 | 548 |
-| Plant | 405 | 102 |
-| Remotely operated vehicle (ROV) | 2,653 | 664 |
-| Trash | 4,933 | 1,281 |
-| **Total** | **9,741** | **2,595** |
+## Data and method
 
-The training split contains about 12 times as many trash annotations as plant annotations. This imbalance is one possible explanation for the observed confusion. A single example cannot establish the cause.
+Both logs report **5,678 training images and 1,149 validation images**. The initial directory listing counted 6,008 and 1,204 entries before loader checks. The chart below counts annotated objects in label files. Trash annotations outnumber plant annotations by approximately 12 to 1 in the training folder.
 
-I used PyTorch in Google Colab, initialized YOLOv6 Nano from pretrained weights and trained with a batch size of 8 at an input size of 640 × 640. I evaluated the model after each epoch with the COCO bounding-box metrics.
+![Annotated object counts](assets/class_distribution.png)
 
-### Class Distribution
+[Inspect training annotations](assets/ground_truth.png)
 
-![Class Distribution](assets/class_distribution.png)
+I used a Tesla T4 in Colab, PyTorch 2.14.1+cu130, the YOLOv6n fine-tuning configuration, 640 × 640 inputs, batches of eight and validation after every epoch. Training took approximately 12 and 102 minutes respectively.
 
-### Ground Truth Visualization
+## Explore or reproduce
 
-Sample training images with bounding box annotations
-across the four object categories.
-
-![Ground Truth](assets/ground_truth.png)
-
-## Experiments in progress
-
-- **Training duration** — A separate 30-epoch run starts from the same pretrained weights. I will compare final-epoch validation scores across the two runs.
-- **Visibility** — The planned evaluation uses one fixed checkpoint on three versions of each validation image. The original, half-brightness and Gaussian-blurred versions share the same annotations. I will report the change in AP in percentage points.
+- **Read** the [training notebook](notebooks/training.ipynb) directly on GitHub. Its saved figures require no GPU.
+- **Rebuild the plots** from the project root with `python -m pip install -r requirements.txt` followed by `python src/report.py`. To re-extract metrics, pass the path to the unpacked results archive as an argument. The parser targets these two YOLOv6 logs.
+- **Repeat training** in a fresh GPU Colab runtime using the optional cells in the notebook. Set `RUNS = [3, 30]` to enable training. The original YOLOv6 commit was not recorded, so upstream dependencies can change.
+- **Try inference** with [inference.ipynb](notebooks/inference.ipynb) and a trusted four-class checkpoint. Weights are separate from this repository.
+- **Next experiment** — [robustness.ipynb](notebooks/robustness.ipynb) compares unchanged images with half brightness and Gaussian blur at radius 2 px using the same checkpoint and boxes. This protocol has no measured results yet.
 
 ## Credits
 
-I adapted the [LearnOpenCV training notebook](https://github.com/spmallick/learnopencv/tree/master/YOLOv6-Custom-Dataset-Training-Underwater-Trash-Detection) and used the reduced dataset linked in the [tutorial](https://learnopencv.com/yolov6-custom-dataset-training/). The detector and training code come from [Meituan YOLOv6](https://github.com/meituan/YOLOv6).
+The [LearnOpenCV tutorial](https://learnopencv.com/yolov6-custom-dataset-training/) and [reference notebook](https://github.com/spmallick/learnopencv/tree/master/YOLOv6-Custom-Dataset-Training-Underwater-Trash-Detection) supplied the reduced TrashCan dataset link and training recipe. The detector comes from [Meituan YOLOv6](https://github.com/meituan/YOLOv6). Underwater frames retain their source attribution to JAMSTEC.
 
-My work includes the annotation analysis, fine-tuning runs, comparison of predictions with ground truth and design of the visibility experiment.
+My work covers the annotation audit, the two training runs, the comparison of validation scores by object size and the review of detection errors.
